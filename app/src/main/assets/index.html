@@ -949,5 +949,121 @@ if(name)card.onclick=()=>showItemDetails(name);
 
 initAdvancedMLBB();
 </script>
+<script>
+(function(){
+const kahramanlar={
+"Tank":"Tigreal,Akai,Franco,Minotaur,Lolita,Grock,Gatotkaca,Hylos,Khufra,Baxia,Atlas,Barats,Gloo,Edith,Fredrinn,Chip",
+"Savaşçı":"Alucard,Bane,Zilong,Freya,Chou,Sun,Ruby,Alpha,Lapu-Lapu,Roger,Argus,Jawhead,Martis,Uranus,Thamuz,Leomord,Badang,Guinevere,Terizla,X.Borg,Dyrroth,Masha,Silvanna,Yu Zhong,Khaleed,Benedetta,Paquito,Phoveus,Aulus,Aldous,Yin,Julian,Arlott,Cici,Lukas,Suyou",
+"Suikastçı":"Saber,Natalia,Hayabusa,Fanny,Karina,Helcurt,Gusion,Hanzo,Selena,Ling,Lancelot,Aamon,Joy,Nolan",
+"Büyücü":"Alice,Nana,Eudora,Gord,Kagura,Cyclops,Aurora,Vexana,Odette,Zhask,Pharsa,Valir,Chang'e,Harley,Lunox,Harith,Kadita,Lylia,Cecilion,Luo Yi,Yve,Valentina,Xavier,Novaria,Zhuxin,Zetian",
+"Nişancı":"Miya,Bruno,Clint,Layla,Moskov,Karrie,Irithel,Lesley,Hanabi,Claude,Kimmy,Granger,Wanwan,Popol and Kupa,Brody,Beatrix,Natan,Melissa,Ixia",
+"Destek":"Rafaela,Estes,Diggie,Kaja,Angela,Mathilda,Floryn,Carmilla,Faramis,Kalea"
+};
+
+let tumu=[];
+Object.entries(kahramanlar).forEach(([rol,liste])=>{
+liste.split(",").forEach(ad=>{
+if(!tumu.some(x=>x.ad===ad))
+tumu.push({ad,rol});
+});
+});
+
+let grid=document.getElementById("heroGrid");
+let arama=document.getElementById("heroSearch");
+let filtre=document.getElementById("roleFilters");
+let sayi=document.getElementById("heroCount");
+
+let secili="";
+let rol="Tümü";
+
+function goster(){
+grid.innerHTML="";
+
+let kelime=arama.value.toLocaleLowerCase("tr");
+
+let liste=tumu.filter(x=>
+(rol==="Tümü"||x.rol===rol)&&
+x.ad.toLocaleLowerCase("tr").includes(kelime)
+);
+
+sayi.textContent=liste.length+" kahraman";
+
+liste.forEach(k=>{
+let kart=document.createElement("button");
+
+kart.style=`
+background:#1b1e31;
+border:2px solid ${secili===k.ad?"#b48aff":"transparent"};
+border-radius:14px;
+padding:8px;
+color:white;
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:7px;
+`;
+
+let ikon=document.createElement("div");
+
+ikon.textContent=k.ad.substring(0,2).toUpperCase();
+
+ikon.style=`
+width:100%;
+aspect-ratio:1;
+display:grid;
+place-items:center;
+background:linear-gradient(145deg,#49308b,#23243b);
+border-radius:10px;
+font-size:25px;
+font-weight:bold;
+`;
+
+let isim=document.createElement("b");
+isim.textContent=k.ad;
+
+let sinif=document.createElement("small");
+sinif.textContent=k.rol;
+
+kart.append(ikon,isim,sinif);
+
+kart.onclick=()=>{
+secili=k.ad;
+
+try{
+selectedHero=k.ad;
+localStorage.setItem("mlbbHero",k.ad);
+}catch(e){}
+
+goster();
+};
+
+grid.appendChild(kart);
+});
+}
+
+filtre.innerHTML="";
+
+["Tümü",...Object.keys(kahramanlar)].forEach(r=>{
+let b=document.createElement("button");
+b.textContent=r;
+
+b.onclick=()=>{
+rol=r;
+filtre.querySelectorAll("button").forEach(x=>{
+x.style.background="#292b40";
+});
+b.style.background="#7542e8";
+goster();
+};
+
+filtre.appendChild(b);
+});
+
+arama.addEventListener("input",goster);
+
+goster();
+
+})();
+</script>
 </body>
 </html>
