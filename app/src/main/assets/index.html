@@ -1,1 +1,151 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+<title>MLBB PRO</title>
+
+<style>
+body {
+    background:#101522;
+    color:white;
+    font-family:Arial;
+    padding:15px;
+}
+
+h1 {
+    color:#00ffcc;
+    text-align:center;
+}
+
+select,button {
+    width:100%;
+    padding:14px;
+    margin:7px 0;
+    border-radius:10px;
+    border:none;
+    font-size:16px;
+}
+
+button {
+    background:#00ffcc;
+    color:black;
+    font-weight:bold;
+}
+
+.panel {
+    background:#1c2538;
+    padding:15px;
+    border-radius:12px;
+    margin-top:15px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>MLBB PRO</h1>
+
+<div class="panel">
+
+<h3>Benim kahramanım</h3>
+
+<select id="hero">
+<option>Alpha</option>
+<option>Silvanna</option>
+<option>Miya</option>
+<option>Edith</option>
+<option>Esmeralda</option>
+<option>Alice</option>
+<option>Bane</option>
+<option>Alucard</option>
+</select>
+
+<h3>Oyun dakikası</h3>
+
+<select id="minute">
+<option value="1">0-2 dakika</option>
+<option value="3">3-5 dakika</option>
+<option value="6">6-10 dakika</option>
+<option value="12">12+ dakika</option>
+</select>
+
+<h3>Rakip hasar türü</h3>
+
+<select id="damage">
+<option value="physical">Fiziksel</option>
+<option value="magic">Büyü</option>
+<option value="mixed">Karma</option>
+</select>
+
+<h3>Rakip iyileşme durumu</h3>
+
+<select id="heal">
+<option value="yes">Yüksek iyileşme</option>
+<option value="no">Normal</option>
+</select>
+
+<button onclick="analyze()">
+RAKİBİ ANALİZ ET
+</button>
+
+</div>
+
+<div class="panel" id="result">
+Analiz sonucu burada görünecek.
+</div>
+
+<script>
+
+function analyze(){
+
+let hero=document.getElementById("hero").value;
+let minute=Number(document.getElementById("minute").value);
+let damage=document.getElementById("damage").value;
+let heal=document.getElementById("heal").value;
+
+let defense="Antique Cuirass";
+
+if(damage==="magic"){
+defense="Radiant Armor veya Athena's Shield";
+}
+
+if(damage==="mixed"){
+defense="Duruma göre fiziksel veya büyü savunması";
+}
+
+let counter=heal==="yes"
+?"Dominance Ice, Sea Halberd veya Glowing Wand"
+:"Önce ana hasar eşyalarını tamamla";
+
+let early=minute<=2
+?"İlk olarak bot, temel eşya parçası ve uygun orman/koridor ekipmanını al."
+:"Ana eşyalarını tamamlamaya odaklan.";
+
+document.getElementById("result").innerHTML=
+
+"<h2>Analiz sonucu</h2>"+
+
+"<p>Kahraman: "+hero+"</p>"+
+
+"<h3>Şimdi ne almalısın?</h3>"+
+
+"<p>"+early+"</p>"+
+
+"<h3>Savunma önerisi</h3>"+
+
+"<p>"+defense+"</p>"+
+
+"<h3>Karşı eşya önerisi</h3>"+
+
+"<p>"+counter+"</p>"+
+
+"<p>Rakibin eşya dizilimini maç içinde kontrol et.</p>";
+
+}
+
+</script>
+
+</body>
+</html>
