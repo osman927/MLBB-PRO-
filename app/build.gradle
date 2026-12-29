@@ -1,1 +1,17 @@
 
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.mlbb.pro'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.mlbb.pro"
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+    }
+}
