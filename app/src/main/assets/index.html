@@ -576,6 +576,378 @@ renderHeroes();
 renderItems();
 renderEnemies();
 </script>
+<script>
+/* MLBB PRO GELİŞMİŞ SİSTEM */
 
+const heroBuilds={
+"Alpha":{
+lane:"Orman / EXP",
+emblem:"Suikastçı",
+talents:"Rupture - Seasoned Hunter - Killing Spree",
+spell:"Retribution",
+build:["Tough Boots","War Axe","Hunter Strike","Queen's Wings","Malefic Roar","Immortality"]
+},
+"Silvanna":{
+lane:"Orman / EXP",
+emblem:"Suikastçı",
+talents:"Rupture - Seasoned Hunter - Lethal Ignition",
+spell:"Retribution",
+build:["Arcane Boots","Genius Wand","Concentrated Energy","Holy Crystal","Divine Glaive","Winter Crown"]
+},
+"Miya":{
+lane:"Altın Koridoru",
+emblem:"Nişancı",
+talents:"Fatal - Weapons Master - Quantum Charge",
+spell:"Inspire",
+build:["Swift Boots","Haas's Claws","Berserker's Fury","Windtalker","Malefic Gun","Blade of Despair"]
+},
+"Alice":{
+lane:"Orta / EXP",
+emblem:"Büyücü",
+talents:"Agility - Festival of Blood - Impure Rage",
+spell:"Vengeance",
+build:["Demon Shoes","Clock of Destiny","Concentrated Energy","Dominance Ice","Oracle","Immortality"]
+},
+"Edith":{
+lane:"EXP / Dolaşım",
+emblem:"Tank",
+talents:"Vitality - Tenacity - Brave Smite",
+spell:"Flicker",
+build:["Tough Boots","Thunder Belt","Feather of Heaven","Antique Cuirass","Athena's Shield","Immortality"]
+},
+"Alucard":{
+lane:"Orman",
+emblem:"Suikastçı",
+talents:"Rupture - Seasoned Hunter - Killing Spree",
+spell:"Retribution",
+build:["Tough Boots","Hunter Strike","War Axe","Queen's Wings","Malefic Roar","Blade of Despair"]
+},
+"Esmeralda":{
+lane:"EXP",
+emblem:"Savaşçı",
+talents:"Agility - Festival of Blood - Brave Smite",
+spell:"Vengeance",
+build:["Tough Boots","Enchanted Talisman","Concentrated Energy","Oracle","Dominance Ice","Immortality"]
+},
+"Masha":{
+lane:"EXP / Orman",
+emblem:"Suikastçı",
+talents:"Rupture - Festival of Blood - Lethal Ignition",
+spell:"Execute",
+build:["Tough Boots","Blade of the Heptaseas","Hunter Strike","Sea Halberd","Blade of Despair","Immortality"]
+},
+"Bane":{
+lane:"Orman / EXP",
+emblem:"Suikastçı",
+talents:"Rupture - Seasoned Hunter - Lethal Ignition",
+spell:"Retribution",
+build:["Tough Boots","Hunter Strike","War Axe","Malefic Roar","Blade of Despair","Immortality"]
+}
+};
+
+const roleSettings={
+"Tank":{
+lane:"Dolaşım",
+emblem:"Tank",
+talents:"Vitality - Tenacity - Brave Smite",
+spell:"Flicker"
+},
+"Savaşçı":{
+lane:"EXP",
+emblem:"Savaşçı",
+talents:"Firmness - Festival of Blood - Brave Smite",
+spell:"Flicker"
+},
+"Suikastçı":{
+lane:"Orman",
+emblem:"Suikastçı",
+talents:"Rupture - Seasoned Hunter - Killing Spree",
+spell:"Retribution"
+},
+"Büyücü":{
+lane:"Orta Koridor",
+emblem:"Büyücü",
+talents:"Rupture - Weapons Master - Lethal Ignition",
+spell:"Flicker"
+},
+"Nişancı":{
+lane:"Altın Koridoru",
+emblem:"Nişancı",
+talents:"Fatal - Weapons Master - Quantum Charge",
+spell:"Flicker"
+},
+"Destek":{
+lane:"Dolaşım",
+emblem:"Destek",
+talents:"Agility - Wilderness Blessing - Focusing Mark",
+spell:"Flicker"
+}
+};
+
+const timing=[
+"00:00 – 02:00",
+"02:00 – 05:00",
+"05:00 – 08:00",
+"08:00 – 12:00",
+"12:00 – 16:00",
+"16:00 ve sonrası"
+];
+
+const itemReasons={
+"War Axe":"Uzayan çatışmalarda hasarı artırır.",
+"Hunter Strike":"Fiziksel nüfuz ve hareket kabiliyeti sağlar.",
+"Queen's Wings":"Düşük canla hayatta kalmaya yardımcı olur.",
+"Malefic Roar":"Yüksek zırhlı rakiplere karşı etkilidir.",
+"Sea Halberd":"Rakibin iyileştirmesini azaltır.",
+"Dominance Ice":"Rakibin iyileştirmesini ve saldırı hızını azaltmaya yardımcı olur.",
+"Glowing Wand":"Büyü hasarıyla iyileştirme karşıtı etki sağlar.",
+"Athena's Shield":"Ani büyü hasarına karşı korur.",
+"Radiant Armor":"Sürekli büyü hasarına karşı korur.",
+"Antique Cuirass":"Yetenek kaynaklı fiziksel hasara karşı korur.",
+"Blade Armor":"Temel saldırı odaklı rakiplere karşı faydalıdır.",
+"Wind of Nature":"Fiziksel hasara karşı aktif koruma sağlar.",
+"Winter Crown":"Aktif yeteneğiyle geçici koruma sağlar.",
+"Immortality":"Öldüğünde yeniden dirilme şansı verir.",
+"Concentrated Energy":"Büyü can emmesi sağlar.",
+"Genius Wand":"Rakibin büyü savunmasını azaltmaya yardımcı olur.",
+"Divine Glaive":"Büyü nüfuzu sağlar.",
+"Haas's Claws":"Fiziksel can emme sağlar.",
+"Berserker's Fury":"Kritik hasarı artırır.",
+"Golden Staff":"Saldırı efektlerini daha sık tetikler.",
+"Demon Hunter Sword":"Yüksek canlı rakiplere karşı etkilidir.",
+"Oracle":"Kalkan ve iyileştirme etkilerini güçlendirir.",
+"Thunder Belt":"Çatışmalarda yavaşlatma ve savunma avantajı sağlar."
+};
+
+const specialEnemies={
+"Alpha":"Karma",
+"Edith":"Karma",
+"Silvanna":"Büyü",
+"Alice":"Büyü",
+"Esmeralda":"Büyü",
+"Guinevere":"Büyü",
+"Karina":"Büyü",
+"Julian":"Büyü",
+"Harley":"Büyü",
+"Natan":"Büyü",
+"Kimmy":"Karma",
+"Selena":"Büyü",
+"Harith":"Büyü",
+"Chang'e":"Büyü",
+"Vexana":"Büyü",
+"Valentina":"Büyü",
+"Cecilion":"Büyü",
+"Xavier":"Büyü",
+"Novaria":"Büyü",
+"Zhuxin":"Büyü",
+"Lunox":"Büyü",
+"Gusion":"Büyü",
+"Kagura":"Büyü",
+"Eudora":"Büyü",
+"Odette":"Büyü",
+"Gord":"Büyü",
+"Aurora":"Büyü",
+"Cyclops":"Büyü",
+"Lylia":"Büyü",
+"Luo Yi":"Büyü",
+"Valir":"Büyü",
+"Pharsa":"Büyü",
+"Kadita":"Büyü",
+"Yve":"Büyü"
+};
+
+function enemyType(hero){
+if(specialEnemies[hero.name])return specialEnemies[hero.name];
+if(hero.role==="Büyücü")return "Büyü";
+if(hero.role==="Destek")return "Karma";
+return "Fiziksel";
+}
+
+function updateEnemyTypes(){
+for(let i=1;i<=5;i++){
+let select=document.getElementById("enemyHero"+i);
+if(!select)continue;
+select.onchange=()=>{
+let h=heroes.find(x=>x.name===select.value);
+if(!h)return;
+let type=enemyType(h);
+document.getElementById("damage"+i).value={
+"Fiziksel":"physical",
+"Büyü":"magic",
+"Karma":"mixed"
+}[type];
+};
+}
+}
+
+function advancedAnalyze(){
+if(!selectedHero){
+alert("Önce kendi kahramanını seç.");
+return;
+}
+
+let hero=heroes.find(x=>x.name===selectedHero);
+if(!hero)return;
+
+let preset=heroBuilds[hero.name];
+let settings=preset||{
+...roleSettings[hero.role],
+build:[...buildPresets[hero.role]]
+};
+
+let build=[...settings.build];
+let physical=0;
+let magic=0;
+let healing=0;
+let armor=0;
+let control=0;
+let chosen=[];
+let reasons=[];
+
+for(let i=1;i<=5;i++){
+let name=document.getElementById("enemyHero"+i).value;
+let damage=document.getElementById("damage"+i).value;
+
+if(name)chosen.push(name);
+if(damage==="physical")physical++;
+if(damage==="magic")magic++;
+if(damage==="mixed"){
+physical+=0.5;
+magic+=0.5;
+}
+if(document.getElementById("heal"+i).value==="yes")healing++;
+if(document.getElementById("armor"+i).value==="yes")armor++;
+if(document.getElementById("cc"+i).value==="yes")control++;
+}
+
+let magicDealer=hero.role==="Büyücü"||
+["Silvanna","Alice","Esmeralda"].includes(hero.name);
+
+let defensive=["Tank","Destek"].includes(hero.role);
+
+if(healing>=2){
+let item=magicDealer?"Glowing Wand":
+defensive?"Dominance Ice":"Sea Halberd";
+build[3]=item;
+reasons.push(item+": iyileştirme karşıtı.");
+}
+
+if(armor>=2){
+let item=magicDealer?"Divine Glaive":"Malefic Roar";
+build[4]=item;
+reasons.push(item+": rakip savunmasını aşmak için.");
+}
+
+if(defensive&&magic>=3){
+build[4]="Athena's Shield";
+reasons.push("Rakip büyü hasarı yüksek.");
+}
+
+if(defensive&&physical>=4){
+build[4]="Antique Cuirass";
+reasons.push("Rakip fiziksel hasarı yüksek.");
+}
+
+if(control>=3){
+build[0]="Tough Boots";
+reasons.push("Rakip kitle kontrolü yüksek.");
+}
+
+let result=document.getElementById("result");
+
+result.innerHTML=`
+<div class="panel">
+<h2>${hero.name}</h2>
+<p>Rol: ${hero.role}</p>
+<p>Koridor: ${settings.lane}</p>
+<p>Amblem: ${settings.emblem}</p>
+<p>Yetenekler: ${settings.talents}</p>
+<p>Savaş büyüsü: ${settings.spell}</p>
+</div>
+
+<div class="panel">
+<h3>Rakip hasar analizi</h3>
+<p>Fiziksel: ${physical}</p>
+<p>Büyü: ${magic}</p>
+<p>Can yenileme: ${healing}</p>
+<p>Yüksek zırh: ${armor}</p>
+<p>Kitle kontrolü: ${control}</p>
+<p>${chosen.join(" - ")||"Rakip seçilmedi"}</p>
+</div>
+
+<h3>Dakika dakika eşya sırası</h3>
+
+${build.map((item,i)=>`
+<div class="buildItem">
+<small>${timing[i]}</small>
+<h3>${i+1}. ${item}</h3>
+<p>${itemReasons[item]||"Kahramanın rolüne göre önerilen eşya."}</p>
+</div>
+`).join("")}
+
+<div class="panel">
+<h3>Özel karşı eşya önerileri</h3>
+${reasons.length?
+reasons.map(x=>"<p>• "+x+"</p>").join(""):
+"<p>Standart dizilim öneriliyor.</p>"}
+</div>
+
+<div class="panel">
+<small>
+Süreler yaklaşık aşamalardır. Altın miktarı,
+öldürme, farm ve oyun temposuna göre değişir.
+</small>
+</div>
+`;
+
+page("analysis",document.querySelectorAll("nav button")[3]);
+}
+
+/* Eşya detay ekranı */
+
+function showItemDetails(item){
+let panel=document.createElement("div");
+
+panel.style=`
+position:fixed;
+inset:0;
+z-index:99999;
+background:#10101d;
+color:white;
+padding:25px;
+overflow:auto
+`;
+
+panel.innerHTML=`
+<h2>${item}</h2>
+<p>${itemReasons[item]||"Bu eşya hakkında detaylı bilgi henüz eklenmedi."}</p>
+<button id="closeItemDetails">Kapat</button>
+`;
+
+document.body.appendChild(panel);
+
+panel.querySelector("button").onclick=()=>panel.remove();
+}
+
+/* Sistemi mevcut uygulamaya bağla */
+
+function initAdvancedMLBB(){
+let button=[...document.querySelectorAll("button")]
+.find(x=>x.textContent.includes("DİZİLİM OLUŞTUR"));
+
+if(button){
+button.onclick=advancedAnalyze;
+}
+
+updateEnemyTypes();
+
+document.querySelectorAll(".item").forEach(card=>{
+let name=card.querySelector("b")?.textContent;
+if(name)card.onclick=()=>showItemDetails(name);
+});
+}
+
+initAdvancedMLBB();
+</script>
 </body>
 </html>
