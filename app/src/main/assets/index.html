@@ -1,678 +1,391 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport"
-content="width=device-width,initial-scale=1">
+// EKSİK KAHRAMANLARI EKLE
 
-<title>MLBB PRO</title>
+Object.assign(heroes,{
 
-<style>
-*{
-    box-sizing:border-box;
+"Esmeralda":{role:"Dövüşçü"},
+"Kalea":{role:"Dövüşçü"},
+"Lukas":{role:"Dövüşçü"},
+"Obsidia":{role:"Nişancı"},
+"Zetian":{role:"Büyücü"},
+"Bixi":{role:"Destek"},
+"Sora":{role:"Suikastçı"}
+
+});
+
+magicHeroes.push("Zetian");
+
+// KAHRAMAN SEÇME PENCERESİ
+
+const pickerStyle=document.createElement("style");
+
+pickerStyle.textContent=`
+
+#heroModal{
+display:none;
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.85);
+z-index:99999;
+padding:12px;
+align-items:center;
+justify-content:center;
 }
 
-body{
-    margin:0;
-    background:#080e1c;
-    color:white;
-    font-family:Arial,sans-serif;
+#heroWindow{
+background:#101d32;
+width:100%;
+max-width:650px;
+height:85vh;
+border:2px solid #00d9ff;
+border-radius:16px;
+padding:12px;
+display:flex;
+flex-direction:column;
 }
 
-header{
-    text-align:center;
-    padding:24px 15px;
-    background:linear-gradient(135deg,#101d39,#19345c);
-    border-bottom:1px solid #29446b;
+#heroWindow h2{
+text-align:center;
+margin:8px 0;
 }
 
-h1{
-    margin:0;
-    color:#00e5ff;
-    font-size:30px;
+#heroSearch{
+margin:8px 0;
 }
 
-header p{
-    color:#9db6d9;
-    font-size:13px;
+#heroGrid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:8px;
+overflow-y:auto;
+padding:5px;
 }
 
-main{
-    padding:15px;
-    max-width:700px;
-    margin:auto;
+.heroCard{
+background:#192d49;
+border:1px solid #315278;
+border-radius:12px;
+padding:12px 4px;
+text-align:center;
+cursor:pointer;
 }
 
-.card{
-    background:#111c30;
-    border:1px solid #263957;
-    border-radius:16px;
-    padding:16px;
-    margin-bottom:15px;
+.heroCard:active{
+background:#007caa;
 }
 
-h3{
-    margin-top:0;
+.heroIcon{
+width:42px;
+height:42px;
+border-radius:50%;
+background:#28486b;
+display:flex;
+align-items:center;
+justify-content:center;
+margin:auto auto 7px;
+font-size:19px;
+color:#63e9ff;
+font-weight:bold;
 }
 
-.hero-field{
-    position:relative;
-    margin-bottom:12px;
+.heroName{
+font-size:13px;
+font-weight:bold;
+overflow-wrap:anywhere;
 }
 
-.hero-field label{
-    display:block;
-    font-size:12px;
-    color:#9db3d2;
-    margin-bottom:6px;
+.heroRole{
+font-size:10px;
+color:#a9bdd9;
+margin-top:5px;
 }
 
-.hero-field input{
-    width:100%;
-    height:50px;
-    padding:0 15px;
-    border-radius:10px;
-    border:1px solid #304667;
-    background:#0a1427;
-    color:white;
-    font-size:15px;
-    outline:none;
+.closeHero{
+background:#8c2944;
+margin-bottom:5px;
 }
 
-.hero-field input:focus{
-    border-color:#00e5ff;
+.selectedHero{
+border-color:#00e6b1;
+background:#174b55;
 }
 
-.hero-list{
-    display:none;
-    position:absolute;
-    top:100%;
-    left:0;
-    right:0;
-    max-height:230px;
-    overflow-y:auto;
-    background:#192942;
-    border:1px solid #365276;
-    border-radius:12px;
-    margin-top:5px;
-    z-index:100;
-    box-shadow:0 10px 25px #0009;
+.heroFilter{
+display:flex;
+gap:4px;
+overflow-x:auto;
+margin-bottom:10px;
 }
 
-.hero-option{
-    padding:12px 15px;
-    cursor:pointer;
+.heroFilter button{
+width:auto;
+min-width:max-content;
+padding:8px;
+font-size:11px;
 }
 
-.hero-option:active,
-.hero-option:hover{
-    background:#29466e;
-}
+`;
 
-.hero-option b{
-    font-size:14px;
-}
+// PENCEREYİ OLUŞTUR
 
-.hero-option small{
-    display:block;
-    color:#9eb6d7;
-    font-size:11px;
-    margin-top:4px;
-}
+const modal=document.createElement("div");
 
-.empty-option{
-    padding:15px;
-    color:#a5b9d5;
-    font-size:13px;
-}
+modal.id="heroModal";
 
-button{
-    width:100%;
-    padding:15px;
-    border:none;
-    border-radius:11px;
-    background:linear-gradient(90deg,#007da8,#00bddd);
-    color:white;
-    font-size:15px;
-    font-weight:bold;
-}
+modal.innerHTML=`
 
-button:active{
-    transform:scale(.98);
-}
+<div id="heroWindow">
 
-.result-item{
-    background:#192a45;
-    padding:13px;
-    border-radius:10px;
-    margin:8px 0;
-}
+<h2 id="pickerTitle">
+Kahraman Seç
+</h2>
 
-.result-item b{
-    color:#ffffff;
-}
+<input
+id="heroSearch"
+placeholder="İstersen kahraman ara">
 
-.result-item small{
-    display:block;
-    color:#a8bddb;
-    margin-top:5px;
-}
+<div class="heroFilter">
 
-.stat{
-    display:flex;
-    justify-content:space-between;
-    background:#17253d;
-    padding:12px;
-    border-radius:9px;
-    margin:6px 0;
-}
+<button data-role="Hepsi">Hepsi</button>
+<button data-role="Tank">Tank</button>
+<button data-role="Dövüşçü">Dövüşçü</button>
+<button data-role="Suikastçı">Suikastçı</button>
+<button data-role="Büyücü">Büyücü</button>
+<button data-role="Nişancı">Nişancı</button>
+<button data-role="Destek">Destek</button>
 
-.stat b{
-    color:#00e5ff;
-}
-
-#message{
-    color:#ffbd65;
-    margin-top:10px;
-    font-size:13px;
-}
-
-.empty{
-    color:#9eb3d1;
-    text-align:center;
-    padding:12px;
-}
-</style>
-</head>
-
-<body>
-
-<header>
-<h1>MLBB PRO</h1>
-<p>Profesyonel rakip analiz sistemi</p>
-</header>
-
-<main>
-
-<div class="card">
-<h3>Kendi kahramanın</h3>
-<div id="myHero"></div>
 </div>
 
-<div class="card">
-<h3>Rakip takım</h3>
-<div id="enemyTeam"></div>
+<div id="heroGrid"></div>
 
-<button onclick="analyze()">
-RAKİBİ ANALİZ ET
+<button class="closeHero"
+onclick="closePicker()">
+
+KAPAT
+
 </button>
 
-<div id="message"></div>
 </div>
 
-<div class="card" id="result">
-<div class="empty">
-Kahramanını ve 5 rakibi seçerek analizi başlat.
-</div>
-</div>
+`;
 
-</main>
+document.body.appendChild(pickerStyle);
+document.body.appendChild(modal);
 
-<script>
+let activePicker=null;
+let activeRole="Hepsi";
 
-const roles={
+const heroGrid=
+document.getElementById("heroGrid");
 
-Tank:`Chip,Fredrinn,Edith,Gloo,Barats,Atlas,Carmilla,Masha,Baxia,Terizla,Esmeralda,Khufra,Belerick,Uranus,Hylos,Grock,Gatotkaca,Hilda,Johnson,Lolita,Minotaur,Franco,Akai,Tigreal,Alice`,
+const heroSearch=
+document.getElementById("heroSearch");
 
-Fighter:`Sora,Kalea,Lukas,Suyou,Cici,Arlott,Fredrinn,Julian,Yin,Aulus,Phoveus,Paquito,Barats,Khaleed,Benedetta,Yu Zhong,Silvanna,Masha,Dyrroth,X.Borg,Terizla,Guinevere,Badang,Minsitthar,Thamuz,Leomord,Aldous,Martis,Jawhead,Argus,Grock,Gatotkaca,Roger,Lapu-Lapu,Hilda,Ruby,Alpha,Sun,Chou,Freya,Zilong,Bane,Alucard,Balmond`,
+// KAHRAMANLARI LİSTELE
 
-Assassin:`Hirara,Sora,Suyou,Nolan,Arlott,Joy,Julian,Yin,Aamon,Paquito,Mathilda,Benedetta,Ling,Kadita,Hanzo,Selena,Gusion,Lesley,Helcurt,Lancelot,Harley,Yi Sun-shin,Natalia,Hayabusa,Fanny,Zilong,Karina,Alucard,Saber`,
+function renderHeroes(){
 
-Mage:`Zetian,Zhuxin,Novaria,Xavier,Valentina,Yve,Luo Yi,Cecilion,Lylia,Esmeralda,Faramis,Kadita,Harith,Kimmy,Lunox,Vale,Selena,Chang'e,Valir,Pharsa,Zhask,Odette,Harley,Vexana,Aurora,Cyclops,Kagura,Gord,Eudora,Bane,Nana,Alice,Dori`,
+heroGrid.innerHTML="";
 
-Marksman:`Obsidia,Ixia,Melissa,Edith,Natan,Beatrix,Brody,Popol and Kupa,Wanwan,Granger,Kimmy,Claude,Hanabi,Lesley,Irithel,Karrie,Roger,Moskov,Yi Sun-shin,Layla,Clint,Bruno,Miya`,
+let query=heroSearch.value
+.toLocaleLowerCase("tr-TR");
 
-Support:`Marcel,Kalea,Chip,Floryn,Mathilda,Carmilla,Faramis,Kaja,Angela,Diggie,Estes,Johnson,Lolita,Minotaur,Rafaela`
+let allNames=Object.keys(heroes)
+.sort((a,b)=>
+a.localeCompare(b,"tr")
+);
 
-};
+allNames
+.filter(name=>{
 
-const roleTR={
-Tank:"Tank",
-Fighter:"Dövüşçü",
-Assassin:"Suikastçı",
-Mage:"Büyücü",
-Marksman:"Nişancı",
-Support:"Destek"
-};
+let role=heroes[name].role;
 
-const heroes={};
+let matchesRole=
+activeRole==="Hepsi"||
+role===activeRole;
 
-Object.entries(roles).forEach(([role,list])=>{
-    list.split(",").forEach(name=>{
-        name=name.trim();
+let matchesSearch=
+name.toLocaleLowerCase("tr-TR")
+.includes(query);
 
-        if(!heroes[name]){
-            heroes[name]=[];
-        }
+return matchesRole&&matchesSearch;
 
-        heroes[name].push(role);
-    });
+})
+.forEach(name=>{
+
+let card=document.createElement("div");
+
+card.className="heroCard";
+
+if(activePicker&&
+activePicker.dataset.hero===name){
+
+card.classList.add("selectedHero");
+
+}
+
+let icon=document.createElement("div");
+
+icon.className="heroIcon";
+
+icon.textContent=name
+.replace(/[^a-zA-Z]/g,"")
+.slice(0,2)
+.toUpperCase();
+
+let title=document.createElement("div");
+
+title.className="heroName";
+
+title.textContent=name;
+
+let role=document.createElement("div");
+
+role.className="heroRole";
+
+role.textContent=heroes[name].role;
+
+card.append(icon,title,role);
+
+card.onclick=()=>selectHero(name);
+
+heroGrid.appendChild(card);
+
 });
 
-const heroNames=Object.keys(heroes).sort();
+}
 
-const selected={
-    mine:"",
-    enemy0:"",
-    enemy1:"",
-    enemy2:"",
-    enemy3:"",
-    enemy4:""
+// SEÇİMİ AÇ
+
+function openPicker(picker,label){
+
+activePicker=picker;
+
+activeRole="Hepsi";
+
+heroSearch.value="";
+
+document.getElementById("pickerTitle")
+.textContent=label;
+
+modal.style.display="flex";
+
+renderHeroes();
+
+}
+
+// KAHRAMANI SEÇ
+
+function selectHero(name){
+
+if(activePicker!==own){
+
+let duplicate=enemies.some(
+enemy=>
+enemy!==activePicker&&
+enemy.dataset.hero===name
+);
+
+if(duplicate){
+
+alert("Bu rakibi zaten seçtin kral!");
+
+return;
+
+}
+
+}
+
+activePicker.dataset.hero=name;
+
+activePicker.textContent=
+
+name+" · "+heroes[name].role;
+
+activePicker.classList.add("selectedHero");
+
+closePicker();
+
+}
+
+// PENCEREYİ KAPAT
+
+function closePicker(){
+
+modal.style.display="none";
+
+}
+
+// ARAMA
+
+heroSearch.oninput=renderHeroes;
+
+// ROL FİLTRELERİ
+
+document.querySelectorAll(
+".heroFilter button"
+).forEach(button=>{
+
+button.onclick=()=>{
+
+activeRole=button.dataset.role;
+
+renderHeroes();
+
 };
 
-function closeLists(){
-    document.querySelectorAll(".hero-list")
-    .forEach(list=>{
-        list.style.display="none";
-    });
-}
-
-function showOptions(id,value=""){
-
-    const list=document.getElementById(id+"List");
-
-    const used=Object.entries(selected)
-    .filter(([key])=>key!==id && key!=="mine")
-    .map(([key,val])=>val);
-
-    const filtered=heroNames.filter(name=>{
-        return name.toLowerCase()
-        .includes(value.trim().toLowerCase())
-        && !used.includes(name);
-    });
-
-    list.innerHTML="";
-
-    if(filtered.length===0){
-        list.innerHTML=
-        '<div class="empty-option">Kahraman bulunamadı</div>';
-        return;
-    }
-
-    filtered.forEach(name=>{
-
-        const option=document.createElement("div");
-
-        option.className="hero-option";
-
-        option.innerHTML=`
-        <b>${name}</b>
-        <small>
-        ${heroes[name].map(r=>roleTR[r]).join(" / ")}
-        </small>
-        `;
-
-        option.addEventListener("click",()=>{
-
-            document.getElementById(id).value=name;
-
-            selected[id]=name;
-
-            closeLists();
-
-        });
-
-        list.appendChild(option);
-
-    });
-}
-
-function createField(container,id,label){
-
-    const field=document.createElement("div");
-
-    field.className="hero-field";
-
-    field.innerHTML=`
-    <label>${label}</label>
-    <input id="${id}"
-    placeholder="Kahraman ara veya seç"
-    autocomplete="off">
-    <div class="hero-list" id="${id}List"></div>
-    `;
-
-    document.getElementById(container).appendChild(field);
-
-    const input=document.getElementById(id);
-
-    input.addEventListener("focus",()=>{
-
-        closeLists();
-
-        showOptions(id,input.value);
-
-        document.getElementById(id+"List")
-        .style.display="block";
-
-    });
-
-    input.addEventListener("input",()=>{
-
-        selected[id]="";
-
-        closeLists();
-
-        showOptions(id,input.value);
-
-        document.getElementById(id+"List")
-        .style.display="block";
-
-    });
-}
-
-createField("myHero","mine","Senin kahramanın");
-
-for(let i=0;i<5;i++){
-    createField(
-        "enemyTeam",
-        "enemy"+i,
-        "Rakip "+(i+1)
-    );
-}
-
-document.addEventListener("click",event=>{
-    if(!event.target.closest(".hero-field")){
-        closeLists();
-    }
 });
 
-const magic=`Alice,Aamon,Angela,Aurora,Carmilla,Cecilion,Chang'e,Cyclops,Edith,Esmeralda,Estes,Eudora,Faramis,Floryn,Gatotkaca,Gloo,Gord,Guinevere,Gusion,Harith,Harley,Hylos,Johnson,Joy,Julian,Kadita,Kaja,Karina,Kagura,Kimmy,Lunox,Luo Yi,Lylia,Mathilda,Nana,Natan,Novaria,Odette,Pharsa,Rafaela,Selena,Silvanna,Valentina,Vale,Valir,Vexana,Xavier,Yve,Zetian,Zhask,Zhuxin,Dori`.split(",");
+// SEÇME BUTONU OLUŞTUR
 
-const healing=`Alice,Alpha,Alucard,Balmond,Esmeralda,Estes,Floryn,Hilda,Kalea,Minotaur,Rafaela,Ruby,Terizla,Uranus,Yu Zhong,Thamuz,Cici,Angela,Marcel`.split(",");
+function createPicker(container,label){
 
-const control=`Akai,Atlas,Aurora,Chou,Franco,Gatotkaca,Guinevere,Khufra,Lolita,Minotaur,Nana,Tigreal,Valir,Zhuxin,Kaja,Marcel`.split(",");
+let button=document.createElement("button");
 
-function item(name,reason){
-    return {name,reason};
-}
+button.textContent=label+" Seç";
 
-function addItem(build,name,reason){
+button.dataset.hero="";
 
-    if(!build.some(i=>i.name===name)){
-        build.push(item(name,reason));
-    }
+button.style.marginBottom="10px";
 
-}
+button.style.background="#192d49";
 
-function analyze(){
+button.style.border="1px solid #315278";
 
-    const message=document.getElementById("message");
+button.onclick=()=>openPicker(button,label);
 
-    const me=selected.mine;
+document.getElementById(container)
+.appendChild(button);
 
-    const enemies=[
-        selected.enemy0,
-        selected.enemy1,
-        selected.enemy2,
-        selected.enemy3,
-        selected.enemy4
-    ];
-
-    if(!me){
-        message.textContent=
-        "Önce kendi kahramanını seç.";
-        return;
-    }
-
-    if(enemies.some(e=>!e)){
-        message.textContent=
-        "5 rakip kahramanın tamamını seç.";
-        return;
-    }
-
-    if(new Set(enemies).size!==5){
-        message.textContent=
-        "Aynı rakibi iki kere seçemezsin.";
-        return;
-    }
-
-    message.textContent="";
-
-    const magicCount=
-    enemies.filter(n=>magic.includes(n)).length;
-
-    const physicalCount=5-magicCount;
-
-    const tankCount=
-    enemies.filter(n=>heroes[n].includes("Tank")).length;
-
-    const healCount=
-    enemies.filter(n=>healing.includes(n)).length;
-
-    const controlCount=
-    enemies.filter(n=>control.includes(n)).length;
-
-    const myRoles=heroes[me];
-
-    const myMagic=magic.includes(me);
-
-    let build=[];
-
-    let emblem="";
-
-    let spell="";
-
-    if(myRoles.includes("Marksman")){
-
-        emblem="Nişancı amblemi";
-
-        spell="İlham veya Sıçra";
-
-        build=[
-            item("Swift Boots","Saldırı hızı"),
-            item("Demon Hunter Sword","Yüksek canlı rakiplere karşı"),
-            item("Corrosion Scythe","Saldırı hızı ve yavaşlatma"),
-            item("Golden Staff","Sürekli saldırı"),
-            item("Malefic Roar","Fiziksel zırh delme")
-        ];
-
-    }else if(myRoles.includes("Tank")){
-
-        emblem="Tank amblemi";
-
-        spell="Sıçra";
-
-        build=[
-            item("Tough Boots","Dayanıklılık"),
-            item("Dominance Ice","Rakip saldırı hızı ve iyileştirmeye karşı"),
-            item("Oracle","Can yenileme"),
-            item("Immortality","Yeniden dirilme")
-        ];
-
-    }else if(myMagic){
-
-        emblem="Büyücü amblemi";
-
-        spell="Sıçra veya İntikam";
-
-        build=[
-            item("Arcane Boots","Büyü delme"),
-            item("Enchanted Talisman","Mana ve bekleme süresi"),
-            item("Genius Wand","Büyü savunmasını azaltma"),
-            item("Divine Glaive","Büyü savunması delme"),
-            item("Holy Crystal","Yüksek büyü gücü")
-        ];
-
-    }else if(myRoles.includes("Assassin")){
-
-        emblem="Suikastçı amblemi";
-
-        spell="Sıçra veya Cezalandırma";
-
-        build=[
-            item("Tough Boots","Savunma"),
-            item("Hunter Strike","Fiziksel delme"),
-            item("Blade of the Heptaseas","Ani hasar"),
-            item("Malefic Roar","Zırh delme"),
-            item("Immortality","Yeniden dirilme")
-        ];
-
-    }else{
-
-        emblem="Dövüşçü amblemi";
-
-        spell="İntikam veya Sıçra";
-
-        build=[
-            item("Tough Boots","Savunma"),
-            item("War Axe","Hasar ve bekleme süresi"),
-            item("Hunter Strike","Fiziksel delme"),
-            item("Queen's Wings","Düşük canda dayanıklılık"),
-            item("Immortality","Yeniden dirilme")
-        ];
-
-    }
-
-    if(physicalCount>=3){
-
-        addItem(
-            build,
-            "Antique Cuirass",
-            "Fiziksel beceri hasarına karşı"
-        );
-
-    }
-
-    if(magicCount>=3){
-
-        addItem(
-            build,
-            "Radiant Armor",
-            "Sürekli büyü hasarına karşı"
-        );
-
-        addItem(
-            build,
-            "Athena's Shield",
-            "Ani büyü hasarına karşı"
-        );
-
-    }
-
-    if(healCount>0){
-
-        addItem(
-            build,
-            myMagic?"Glowing Wand":"Sea Halberd",
-            "Rakibin iyileştirmesini azaltır"
-        );
-
-    }
-
-    if(tankCount>=2){
-
-        addItem(
-            build,
-            myMagic?"Divine Glaive":"Malefic Roar",
-            "Tanklara karşı savunma delme"
-        );
-
-    }
-
-    if(controlCount>=2){
-
-        addItem(
-            build,
-            "Tough Boots",
-            "Kontrol etkilerine karşı"
-        );
-
-    }
-
-    document.getElementById("result").innerHTML=`
-
-    <h2>${me} Analizi</h2>
-
-    <h3>Rakip takım</h3>
-
-    ${enemies.map(n=>`
-
-    <div class="result-item">
-
-    <b>${n}</b>
-
-    <small>
-    ${heroes[n].map(r=>roleTR[r]).join(" / ")}
-    </small>
-
-    </div>
-
-    `).join("")}
-
-    <h3>Takım tehdit analizi</h3>
-
-    <div class="stat">
-    <span>Fiziksel hasar ağırlıklı</span>
-    <b>${physicalCount}</b>
-    </div>
-
-    <div class="stat">
-    <span>Büyü hasarı ağırlıklı</span>
-    <b>${magicCount}</b>
-    </div>
-
-    <div class="stat">
-    <span>Tank</span>
-    <b>${tankCount}</b>
-    </div>
-
-    <div class="stat">
-    <span>İyileştirme tehdidi</span>
-    <b>${healCount}</b>
-    </div>
-
-    <div class="stat">
-    <span>Kontrol tehdidi</span>
-    <b>${controlCount}</b>
-    </div>
-
-    <h3>Önerilen amblem</h3>
-
-    <div class="result-item">
-    <b>${emblem}</b>
-    </div>
-
-    <h3>Savaş büyüsü</h3>
-
-    <div class="result-item">
-    <b>${spell}</b>
-    </div>
-
-    <h3>Rakibe özel eşya önerileri</h3>
-
-    ${build.map((i,index)=>`
-
-    <div class="result-item">
-
-    <b>${index+1}. ${i.name}</b>
-
-    <small>${i.reason}</small>
-
-    </div>
-
-    `).join("")}
-
-    <p style="color:#9eb3d1;font-size:12px">
-
-    Eşyaları maçın gidişatına göre değiştir.
-
-    </p>
-
-    `;
+return button;
 
 }
 
-</script>
+// KENDİ KAHRAMANIN
 
-</body>
-</html>
+const own=createPicker(
+
+"own",
+
+"Kahramanını"
+
+);
+
+// 5 RAKİP
+
+const enemies=[];
+
+for(let i=1;i<=5;i++){
+
+enemies.push(
+
+createPicker(
+
+"enemies",
+
+"Rakip "+i
+
+)
+
+);
+
+}
