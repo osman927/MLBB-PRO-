@@ -2,92 +2,178 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 
-<title>MLBB PRO</title>
+<title>MLBB PRO V3</title>
 
 <style>
-body {
-    background:#101522;
-    color:white;
-    font-family:Arial;
-    padding:15px;
+*{box-sizing:border-box}
+
+body{
+margin:0;
+padding:15px;
+background:#080d1a;
+color:white;
+font-family:Arial;
 }
 
-h1 {
-    color:#00ffcc;
-    text-align:center;
+header{
+padding:25px 15px;
+border-radius:20px;
+background:linear-gradient(135deg,#273d79,#10182b);
+border:1px solid #405b96;
 }
 
-select,button {
-    width:100%;
-    padding:14px;
-    margin:7px 0;
-    border-radius:10px;
-    border:none;
-    font-size:16px;
+h1{
+color:#54ffe0;
+margin:5px 0;
 }
 
-button {
-    background:#00ffcc;
-    color:black;
-    font-weight:bold;
+small{
+color:#aabde4;
 }
 
-.panel {
-    background:#1c2538;
-    padding:15px;
-    border-radius:12px;
-    margin-top:15px;
+nav{
+display:flex;
+flex-wrap:wrap;
+gap:8px;
+margin:15px 0;
+}
+
+button{
+background:#1b2a48;
+color:white;
+border:1px solid #405b96;
+padding:12px;
+border-radius:12px;
+font-size:14px;
+}
+
+button.active{
+background:#54ffe0;
+color:#07101e;
+font-weight:bold;
+}
+
+input,select{
+width:100%;
+padding:14px;
+margin:5px 0;
+background:#111d35;
+color:white;
+border:1px solid #405b96;
+border-radius:12px;
+font-size:15px;
+}
+
+#items{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:10px;
+}
+
+.card{
+background:linear-gradient(145deg,#22365e,#111b30);
+border:1px solid #405b96;
+border-radius:17px;
+padding:14px;
+min-height:125px;
+}
+
+.icon{
+font-size:32px;
+margin-bottom:10px;
+}
+
+.card b{
+display:block;
+margin-bottom:5px;
+}
+
+.panel{
+background:#14213b;
+padding:16px;
+border-radius:18px;
+margin:15px 0;
+border:1px solid #405b96;
+}
+
+.enemy{
+border-bottom:1px solid #405b96;
+padding:12px 0;
+}
+
+.main{
+width:100%;
+background:linear-gradient(90deg,#54ffe0,#748bff);
+color:#081020;
+font-weight:bold;
+font-size:18px;
+margin-top:15px;
+}
+
+.hidden{
+display:none;
+}
+
+#result p{
+background:#1b2a48;
+padding:12px;
+border-radius:10px;
 }
 </style>
 </head>
 
 <body>
 
-<h1>MLBB PRO</h1>
+<header>
+<small>STRATEJİ MERKEZİ</small>
+<h1>⚔️ MLBB PRO</h1>
+<small>Türkçe ekipman ve rakip analiz sistemi</small>
+</header>
+
+<nav>
+<button class="active" onclick="page('shop',this)">
+💎 Eşyalar
+</button>
+
+<button onclick="page('analysis',this)">
+⚔️ Rakip Analizi
+</button>
+</nav>
+
+<section id="shop">
+
+<input id="search"
+placeholder="Türkçe veya İngilizce eşya ara"
+oninput="render()">
+
+<nav id="filters"></nav>
+
+<small id="count"></small>
+
+<div id="items"></div>
+
+</section>
+
+<section id="analysis" class="hidden">
 
 <div class="panel">
 
-<h3>Benim kahramanım</h3>
+<h2>Benim Kahramanım</h2>
 
-<select id="hero">
-<option>Alpha</option>
-<option>Silvanna</option>
-<option>Miya</option>
-<option>Edith</option>
-<option>Esmeralda</option>
-<option>Alice</option>
-<option>Bane</option>
-<option>Alucard</option>
-</select>
+<input id="hero" placeholder="Kahraman adı">
 
-<h3>Oyun dakikası</h3>
+<input id="minute" type="number"
+value="1" min="0"
+placeholder="Oyun dakikası">
 
-<select id="minute">
-<option value="1">0-2 dakika</option>
-<option value="3">3-5 dakika</option>
-<option value="6">6-10 dakika</option>
-<option value="12">12+ dakika</option>
-</select>
+<h2>Rakip Takım</h2>
 
-<h3>Rakip hasar türü</h3>
+<div id="enemies"></div>
 
-<select id="damage">
-<option value="physical">Fiziksel</option>
-<option value="magic">Büyü</option>
-<option value="mixed">Karma</option>
-</select>
-
-<h3>Rakip iyileşme durumu</h3>
-
-<select id="heal">
-<option value="yes">Yüksek iyileşme</option>
-<option value="no">Normal</option>
-</select>
-
-<button onclick="analyze()">
-RAKİBİ ANALİZ ET
+<button class="main" onclick="analyze()">
+RAKİPLERİ ANALİZ ET
 </button>
 
 </div>
@@ -96,54 +182,413 @@ RAKİBİ ANALİZ ET
 Analiz sonucu burada görünecek.
 </div>
 
+</section>
+
 <script>
+
+const data={
+
+"Saldırı":`
+Hançer|Dagger
+Bıçak|Knife
+Cirit|Javelin
+Vampir Tokmağı|Vampire Mallet
+Demir Av Yayı|Iron Hunting Bow
+Çevik Arbalet|Swift Crossbow
+Uzman Eldivenleri|Expert Gloves
+Öfke Çekici|Fury Hammer
+Lejyon Kılıcı|Legion Sword
+Sihirli Kılıç|Magic Blade
+Canavar Avcısı Kılıcı|Demon Hunter Sword
+Bozulma Tırpanı|Corrosion Scythe
+Altın Asa|Golden Staff
+Bitmeyen Savaş|Endless Battle
+Kinci Balta|War Axe
+Vahşi Savaşçının Öfkesi|Berserker's Fury
+Umutsuzluk Kılıcı|Blade of Despair
+Yedi Deniz'in Kılıcı|Blade of the Heptaseas
+Avcı Darbesi|Hunter Strike
+Haas'ın Pençeleri|Haas's Claws
+Atlantis Kargısı|Sea Halberd
+Doğa Rüzgârı|Wind of Nature
+Fırtına|Windtalker
+Gök Kıran|Sky Piercer
+Korkunç Silah|Malefic Roar
+Kaotik Silah|Malefic Gun
+Ulu Ejder Mızrağı|Great Dragon Spear
+Midas'ın Kılıcı|Rose Gold Meteor
+Hayalet Meteor|Rogue Meteor
+Güç İksiri|Power Potion
+`,
+
+"Büyü":`
+Gizemli Kodeks|Mystery Codex
+Güç Kristali|Power Crystal
+Büyü Kolyesi|Magic Necklace
+Bilgeler Kitabı|Book of Sages
+Mistik Kap|Mystic Container
+Mavi Kılıç|Azure Blade
+Zarif Mücevher|Elegant Gem
+Büyü Asası|Magic Wand
+Egzotik Peçe|Exotic Veil
+Kötülük Kitabı|Tome of Evil
+Kader Saati|Clock of Destiny
+Konsantre Enerji|Concentrated Energy
+Adalet Kılıcı|Divine Glaive
+Cennet Tüyü|Feather of Heaven
+Vaha Matarası|Flask of the Oasis
+Fâni Zaman|Fleeting Time
+Akıllı Asa|Genius Wand
+Parlayan Asa|Glowing Wand
+Kutsal Kristal|Holy Crystal
+Buz Kraliçesinin Değneği|Ice Queen Wand
+Yıldırım Copu|Lightning Truncheon
+Yıldızlı Tırpan|Starlium Scythe
+Kış Tacı|Winter Crown
+Dilek Feneri|Wishing Lantern
+Kan Kanatları|Blood Wings
+Büyü İksiri|Magic Potion
+Büyülü Tılsım|Enchanted Talisman
+`,
+
+"Savunma":`
+Yaşam Kristali|Vitality Crystal
+Deri Yelek|Leather Jerkin
+Büyü Direnci Pelerini|Magic Resist Cloak
+Şifa Kolyesi|Healing Necklace
+Kahraman Yüzüğü|Hero's Ring
+Ares Kemeri|Ares Belt
+Erimiş Öz|Molten Essence
+Sessizlik Cübbesi|Silence Robe
+Kara Buz Kalkanı|Black Ice Shield
+Korkunç Zırh|Dreadnaught Armor
+Çelik Bacak Zırhı|Steel Legplates
+Antik Zırh|Antique Cuirass
+Athena'nın Kalkanı|Athena's Shield
+Yansıma Zırhı|Blade Armor
+Vahşi Güç Zırhı|Brute Force Breastplate
+Azapdar Omuzluğu|Chastise Pauldron
+Lanetli Miğfer|Cursed Helmet
+Ayaz|Dominance Ice
+Gardiyan Miğferi|Guardian Helmet
+Ölümsüzlük|Immortality
+Kâhin|Oracle
+Kıyamet Kanatları|Queen's Wings
+Parlak Zırh|Radiant Armor
+Gök Gürültüsü Kemeri|Thunder Belt
+Kaya İksiri|Rock Potion
+`,
+
+"Hareket":`
+Bot|Boots
+Savaşçı Botu|Warrior Boots
+Direnç Botu|Tough Boots
+Efsunlu Bot|Arcane Boots
+İblis Botu|Demon Boots
+Sihirli Bot|Magic Shoes
+Sürat Botu|Rapid Boots
+Hız Botu|Swift Boots
+`
+
+};
+
+const icons={
+"Saldırı":"⚔️",
+"Büyü":"🔮",
+"Savunma":"🛡️",
+"Hareket":"👟",
+"Orman":"🌲",
+"Dolaşım":"👁️"
+};
+
+let all=[];
+
+for(let category in data){
+
+let lines=data[category].trim().split("\n");
+
+lines.forEach(line=>{
+
+let parts=line.split("|");
+
+all.push({
+tr:parts[0],
+en:parts[1],
+cat:category,
+icon:icons[category]
+});
+
+});
+
+}
+
+const boots=all.filter(
+i=>i.cat==="Hareket"&&i.en!=="Boots"
+);
+
+const roam={
+"Gizle":"Conceal",
+"Cezalandır":"Dire Hit",
+"Teşvik":"Encourage",
+"Lütuf":"Favor"
+};
+
+boots.forEach(boot=>{
+
+for(let tr in roam){
+
+all.push({
+tr:boot.tr+" · "+tr,
+en:boot.en+" - "+roam[tr],
+cat:"Dolaşım",
+icon:"👁️"
+});
+
+}
+
+});
+
+const jungle={
+"Alev İntikam":"Flame Retribution",
+"Buz İntikam":"Ice Retribution",
+"Kanlı İntikam":"Bloody Retribution"
+};
+
+for(let tr in jungle){
+
+all.push({
+tr:tr,
+en:jungle[tr],
+cat:"Orman",
+icon:"🌲"
+});
+
+}
+
+let category="Tümü";
+
+const categories=[
+"Tümü",
+"Saldırı",
+"Büyü",
+"Savunma",
+"Hareket",
+"Orman",
+"Dolaşım"
+];
+
+function normalizeText(text){
+
+return text
+.toLocaleLowerCase("tr")
+.normalize("NFD")
+.replace(/[\u0300-\u036f]/g,"");
+
+}
+
+function render(){
+
+let query=normalizeText(
+document.getElementById("search").value
+);
+
+let filtered=all.filter(item=>{
+
+let categoryMatch=
+category==="Tümü"||
+item.cat===category;
+
+let searchMatch=normalizeText(
+item.tr+" "+item.en
+).includes(query);
+
+return categoryMatch&&searchMatch;
+
+});
+
+document.getElementById("filters").innerHTML=
+categories.map(c=>`
+
+<button
+class="${category===c?"active":""}"
+onclick="setCategory('${c}')">
+
+${c}
+
+</button>
+
+`).join("");
+
+document.getElementById("count").innerText=
+filtered.length+" ekipman";
+
+document.getElementById("items").innerHTML=
+filtered.map(item=>`
+
+<div class="card">
+
+<div class="icon">
+${item.icon}
+</div>
+
+<b>${item.tr}</b>
+
+<small>${item.en}</small>
+
+</div>
+
+`).join("");
+
+}
+
+function setCategory(c){
+
+category=c;
+render();
+
+}
+
+function page(id,button){
+
+document.getElementById("shop")
+.classList.add("hidden");
+
+document.getElementById("analysis")
+.classList.add("hidden");
+
+document.getElementById(id)
+.classList.remove("hidden");
+
+document.querySelectorAll("nav button")
+.forEach(b=>b.classList.remove("active"));
+
+button.classList.add("active");
+
+}
+
+for(let i=1;i<=5;i++){
+
+document.getElementById("enemies")
+.insertAdjacentHTML("beforeend",`
+
+<div class="enemy">
+
+<h3>${i}. Rakip</h3>
+
+<input placeholder="Rakip kahraman">
+
+<select id="damage${i}">
+
+<option value="physical">
+Fiziksel hasar
+</option>
+
+<option value="magic">
+Büyü hasarı
+</option>
+
+<option value="mixed">
+Karma hasar
+</option>
+
+</select>
+
+<select id="heal${i}">
+
+<option value="0">
+Normal iyileşme
+</option>
+
+<option value="1">
+Yüksek iyileşme
+</option>
+
+</select>
+
+</div>
+
+`);
+
+}
 
 function analyze(){
 
-let hero=document.getElementById("hero").value;
-let minute=Number(document.getElementById("minute").value);
-let damage=document.getElementById("damage").value;
-let heal=document.getElementById("heal").value;
+let physical=0;
+let magic=0;
+let healing=0;
 
-let defense="Antique Cuirass";
+for(let i=1;i<=5;i++){
 
-if(damage==="magic"){
-defense="Radiant Armor veya Athena's Shield";
-}
+let damage=document.getElementById(
+"damage"+i
+).value;
+
+if(damage==="physical")physical++;
+
+if(damage==="magic")magic++;
 
 if(damage==="mixed"){
-defense="Duruma göre fiziksel veya büyü savunması";
+physical+=0.5;
+magic+=0.5;
 }
 
-let counter=heal==="yes"
-?"Dominance Ice, Sea Halberd veya Glowing Wand"
-:"Önce ana hasar eşyalarını tamamla";
+healing+=Number(
+document.getElementById("heal"+i).value
+);
+
+}
+
+let hero=document.getElementById("hero").value;
+
+let minute=Number(
+document.getElementById("minute").value
+);
+
+let defense="Karma savunma oluştur.";
+
+if(physical>magic){
+
+defense="Fiziksel savunmaya ağırlık ver. Antik Zırh veya Yansıma Zırhı değerlendir.";
+
+}
+
+if(magic>physical){
+
+defense="Büyü savunmasına ağırlık ver. Athena'nın Kalkanı veya Parlak Zırh değerlendir.";
+
+}
+
+let counter=healing>0
+?"Ayaz, Atlantis Kargısı veya Parlayan Asa değerlendir."
+:"İyileşme azaltıcı eşya şu anda öncelikli değil.";
 
 let early=minute<=2
-?"İlk olarak bot, temel eşya parçası ve uygun orman/koridor ekipmanını al."
+?"Bot ve temel eşya parçalarını al."
 :"Ana eşyalarını tamamlamaya odaklan.";
 
 document.getElementById("result").innerHTML=
 
-"<h2>Analiz sonucu</h2>"+
+"<h2>📊 Analiz Sonucu</h2>"+
 
 "<p>Kahraman: "+hero+"</p>"+
 
-"<h3>Şimdi ne almalısın?</h3>"+
+"<p>Oyun dakikası: "+minute+"</p>"+
 
-"<p>"+early+"</p>"+
+"<p>Fiziksel tehdit: "+physical+"</p>"+
 
-"<h3>Savunma önerisi</h3>"+
+"<p>Büyü tehdidi: "+magic+"</p>"+
 
-"<p>"+defense+"</p>"+
+"<p>Yüksek iyileşmeli rakip: "+healing+"</p>"+
 
-"<h3>Karşı eşya önerisi</h3>"+
+"<p>Şimdi al: "+early+"</p>"+
 
-"<p>"+counter+"</p>"+
+"<p>Savunma: "+defense+"</p>"+
 
-"<p>Rakibin eşya dizilimini maç içinde kontrol et.</p>";
+"<p>Karşı eşya: "+counter+"</p>";
 
 }
+
+render();
 
 </script>
 
